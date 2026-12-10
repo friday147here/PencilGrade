@@ -29,37 +29,33 @@
   <main>
     <section class="hero">
       <div>
-        <p class="eyebrow">BROWSER GAME PORTAL</p>
+        <p class="eyebrow">BROWSER GAME PORTAL · 100+ GAMES</p>
         <h1>Quick games.<br><span>No distractions.</span></h1>
       </div>
-      <p class="hero-copy">Jump into a curated collection of open-source browser games. Play instantly, or open the official demo in a new tab.</p>
+      <p class="hero-copy">Browse a collection of 142 self-hosted browser games. Play here when embeds are allowed, or open any game directly in a new tab.</p>
     </section>
 
     <section class="search-panel" id="searchPanel" aria-hidden="true">
       <label for="searchInput">Search games</label>
-      <input id="searchInput" type="search" placeholder="Try “puzzle” or “race”">
+      <input id="searchInput" type="search" placeholder="Try “puzzle” or “racing”">
     </section>
 
     <section class="controls" id="categories" aria-label="Game categories">
       <div class="category-list" role="list">
-        <button class="category active" data-category="all">All Games</button>
-        <button class="category" data-category="action">Action</button>
-        <button class="category" data-category="puzzle">Puzzle</button>
-        <button class="category" data-category="racing">Racing</button>
-        <button class="category" data-category="strategy">Strategy</button>
-        <button class="category" data-category="arcade">Arcade</button>
+        <button class="category active" type="button" data-category="all">All Games</button>
       </div>
       <button class="sort-button" id="sortButton" aria-label="Sort games alphabetically">
         A–Z <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"></path></svg>
       </button>
     </section>
+    <p class="catalog-status" id="catalogStatus" role="status" aria-live="polite">Loading the game catalog…</p>
 
     <section class="game-grid" id="games" aria-live="polite"></section>
   </main>
 
   <footer id="about">
     <a class="brand footer-brand" href="#"><span class="brand-mark">P</span><span>PencilGrade</span></a>
-    <p>Fast play. Clean design. Open-source games.</p>
+    <p>Fast play. Clean design. <a href="https://github.com/sausi-7/games" target="_blank" rel="noopener noreferrer">142-game open-source collection</a> · MIT</p>
   </footer>
 
   <dialog class="player-dialog" id="playerDialog" aria-labelledby="playerTitle">
@@ -82,8 +78,9 @@
       </div>
       <div class="player-links">
         <span>Game source and license information:</span>
-        <a id="gameSource" href="#" target="_blank" rel="noopener noreferrer">Source repository</a>
-        <a id="gameNewTab" href="#" target="_blank" rel="noopener noreferrer">Open official demo in new tab ↗</a>
+        <a id="gameSource" href="https://github.com/sausi-7/games" target="_blank" rel="noopener noreferrer">Source files</a>
+        <a id="gameNewTab" href="https://sausi-7.github.io/games/" target="_blank" rel="noopener noreferrer">Open game in new tab ↗</a>
+        <a href="https://github.com/sausi-7/games/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT collection license</a>
       </div>
     </div>
   </dialog>

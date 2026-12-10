@@ -14,22 +14,16 @@ Then visit `http://localhost:8080`.
 
 ## Features
 
-- Responsive layout with searchable, filterable game cards
-- Five open-source games with verified repository license metadata
-- Native dialog player with an official-demo iframe and new-tab fallback
-- Source repository and license shown for each title
-- Pencil SVG favicon and SEO metadata
+- Responsive layout with searchable game cards and dynamically loaded categories
+- Catalog of 142 playable HTML5/browser games
+- Locally hosted game pages from the upstream collection's GitHub Pages deployment, avoiding third-party demo iframe restrictions
+- Native dialog player with a direct new-tab fallback for games that deny embedding
+- Upstream source links and collection license information
 
-## Catalog and licensing
+## Game catalog and attribution
 
-Games are played from their official hosted demos and are not bundled into this repository. Their source and license are maintained by the respective upstream projects. Check the linked source repository for full license terms and attribution requirements:
+The game list and metadata are loaded from [`sausi-7/games`](https://github.com/sausi-7/games), whose registry currently lists 142 browser games. Games are launched from their individual paths on [the collection's GitHub Pages site](https://sausi-7.github.io/games/) rather than unrelated third-party demo hosts. This avoids many common **“refused to connect”** errors caused by sites that prohibit framing. A game's upstream host can still change its frame policy; use **Open game in new tab** in that case.
 
-| Game | Source | License |
-| --- | --- | --- |
-| 2048 | [gabrielecirulli/2048](https://github.com/gabrielecirulli/2048) | MIT |
-| Floppy Bird | [nebez/floppybird](https://github.com/nebez/floppybird) | Apache-2.0 |
-| JavaScript Tetris | [jakesgordon/javascript-tetris](https://github.com/jakesgordon/javascript-tetris) | MIT |
-| JavaScript Racer | [jakesgordon/javascript-racer](https://github.com/jakesgordon/javascript-racer) | MIT |
-| HTML5 Asteroids | [dmcinnes/HTML5-Asteroids](https://github.com/dmcinnes/HTML5-Asteroids) | MIT |
+The upstream project declares an [MIT license](https://github.com/sausi-7/games/blob/main/LICENSE). Review the upstream source and license for the individual game and its assets before redistributing or rehosting it. PencilGrade does not bundle the upstream game files; it loads their hosted pages.
 
-External sites control their own availability and iframe policies. If a demo blocks embedding, use the **Open official demo in new tab** link in the player.
+The catalog is fetched from the upstream raw GitHub registry at runtime, so it can reflect additions without copying 142 entries into this repository. If the registry cannot be reached, the page displays a link to browse the upstream collection directly.

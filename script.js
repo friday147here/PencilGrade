@@ -1,68 +1,22 @@
-const games = [
-  {
-    title: "2048",
-    category: "puzzle",
-    icon: "▦",
-    bg: "#eee4da",
-    shape: "#edc22e",
-    tilt: "0deg",
-    playableUrl: "https://gabrielecirulli.github.io/2048/",
-    sourceUrl: "https://github.com/gabrielecirulli/2048",
-    license: "MIT",
-    description: "Combine matching tiles to reach 2048."
-  },
-  {
-    title: "Floppy Bird",
-    category: "arcade",
-    icon: "🐤",
-    bg: "#d8edf2",
-    shape: "#e4ad43",
-    tilt: "-8deg",
-    playableUrl: "https://nebez.github.io/floppybird/",
-    sourceUrl: "https://github.com/nebez/floppybird",
-    license: "Apache-2.0",
-    description: "Guide the bird through the pipes in this browser arcade game."
-  },
-  {
-    title: "JavaScript Tetris",
-    category: "puzzle",
-    icon: "▰",
-    bg: "#e3e1f1",
-    shape: "#7768b5",
-    tilt: "0deg",
-    playableUrl: "https://jakesgordon.com/writing/javascript-tetris/",
-    sourceUrl: "https://github.com/jakesgordon/javascript-tetris",
-    license: "MIT",
-    description: "Arrange falling blocks and clear complete rows."
-  },
-  {
-    title: "JavaScript Racer",
-    category: "racing",
-    icon: "▶",
-    bg: "#e8e4d7",
-    shape: "#c35f48",
-    tilt: "12deg",
-    playableUrl: "https://jakesgordon.com/writing/javascript-racer/",
-    sourceUrl: "https://github.com/jakesgordon/javascript-racer",
-    license: "MIT",
-    description: "A classic pseudo-3D, OutRun-style racing game."
-  },
-  {
-    title: "HTML5 Asteroids",
-    category: "arcade",
-    icon: "✦",
-    bg: "#dce4e8",
-    shape: "#566d84",
-    tilt: "18deg",
-    playableUrl: "https://dmcinnes.github.io/HTML5-Asteroids/",
-    sourceUrl: "https://github.com/dmcinnes/HTML5-Asteroids",
-    license: "MIT",
-    description: "Pilot your ship, blast asteroids, and stay alive."
-  }
-];
+const CATALOG_URL = "https://raw.githubusercontent.com/sausi-7/games/main/games/registry.json";
+const GAME_HOST = "https://sausi-7.github.io/games/";
+const SOURCE_REPO = "https://github.com/sausi-7/games";
+const SOURCE_LICENSE = `${SOURCE_REPO}/blob/main/LICENSE`;
+const CATEGORY_STYLE = {
+  puzzle: ["#e3e1f1", "#7768b5", "🧩"],
+  arcade: ["#f4dfeb", "#c05b91", "🕹️"],
+  shooter: ["#f0dedd", "#b94d48", "🎯"],
+  racing: ["#e8e4d7", "#c35f48", "🏎️"],
+  sports: ["#dce9df", "#4e8d68", "⚽"],
+  platformer: ["#dce8ed", "#4d8da0", "🏃"],
+  casual: ["#f3e5e9", "#bd6e8b", "🎈"],
+  board: ["#e6e2d9", "#82785e", "♟️"],
+  "word-quiz": ["#e1e8f4", "#5879b0", "📝"],
+  "3d": ["#e5ddf0", "#7956a6", "🌐"]
+};
 
 const grid = document.querySelector("#games");
-const categoryButtons = document.querySelectorAll(".category");
+const categoryList = document.querySelector(".category-list");
 const searchPanel = document.querySelector("#searchPanel");
 const searchInput = document.querySelector("#searchInput");
 const dialog = document.querySelector("#playerDialog");
@@ -71,44 +25,75 @@ const stageContent = document.querySelector("#stageContent");
 const stagePlay = document.querySelector("#stagePlay");
 const sourceLink = document.querySelector("#gameSource");
 const playableLink = document.querySelector("#gameNewTab");
+const status = document.querySelector("#catalogStatus");
+let games = [];
 let activeCategory = "all";
 let ascending = true;
 let selectedGame = null;
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+function safeGameUrl(game) {
+  if (typeof game.path !== "string" || !game.path.startsWith("games/") || game.path.split("/").includes("..")) return null;
+  return new URL(game.path, GAME_HOST).href;
+}
+
+function setCategories(categories) {
+  const allButton = '<button class="category active" type="button" data-category="all">All Games</button>';
+  const categoryButtons = categories.map(category => `
+    <button class="category" type="button" data-category="${escapeHTML(category.id)}">${escapeHTML(category.label)}</button>
+  `).join("");
+  categoryList.innerHTML = allButton + categoryButtons;
+  categoryList.querySelectorAll(".category").forEach(button => button.addEventListener("click", () => {
+    categoryList.querySelectorAll(".category").forEach(item => item.classList.remove("active"));
+    button.classList.add("active");
+    activeCategory = button.dataset.category;
+    renderGames();
+  }));
+}
 
 function renderGames() {
   const query = searchInput.value.trim().toLowerCase();
   const visible = games
     .filter(game => activeCategory === "all" || game.category === activeCategory)
-    .filter(game => !query || `${game.title} ${game.category} ${game.description}`.toLowerCase().includes(query))
-    .sort((a, b) => ascending ? a.title.localeCompare(b.title) : b.title.localeCompare(a.title));
+    .filter(game => !query || `${game.name} ${game.category} ${(game.tags || []).join(" ")} ${game.description}`.toLowerCase().includes(query))
+    .sort((a, b) => ascending ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name));
 
-  grid.innerHTML = visible.map(game => `
-    <button class="game-card" type="button" data-title="${game.title}">
-      <div class="game-art" style="--card-bg:${game.bg};--shape:${game.shape};--tilt:${game.tilt}">
-        <span class="shape-main" aria-hidden="true">${game.icon}</span>
-        <span class="game-art-label">Play now ↗</span>
-      </div>
-      <div class="game-info"><h2>${game.title}</h2><span>${game.category}</span></div>
-      <p class="game-description">${game.description}</p>
-      <span class="license-tag">${game.license}</span>
-    </button>
-  `).join("") || `<p class="empty-state">No games found. Try another search or category.</p>`;
+  grid.innerHTML = visible.map(game => {
+    const [bg, shape, icon] = CATEGORY_STYLE[game.category] || ["#e4e6df", "#758276", "🎮"];
+    return `
+      <button class="game-card" type="button" data-slug="${escapeHTML(game.slug)}" aria-label="Play ${escapeHTML(game.name)}">
+        <div class="game-art" style="--card-bg:${bg};--shape:${shape};--tilt:0deg">
+          <span class="shape-main" aria-hidden="true">${icon}</span>
+          <span class="game-art-label">Play now ↗</span>
+        </div>
+        <div class="game-info"><h2>${escapeHTML(game.name)}</h2><span>${escapeHTML(game.category)}</span></div>
+        <p class="game-description">${escapeHTML(game.description || "Play this browser game.")}</p>
+        <span class="license-tag">MIT collection · ${escapeHTML(game.tech || "HTML5")}</span>
+      </button>
+    `;
+  }).join("") || `<p class="empty-state">No games found. Try another search or category.</p>`;
 
   grid.querySelectorAll(".game-card").forEach(card => {
-    card.addEventListener("click", () => openPlayer(games.find(game => game.title === card.dataset.title)));
+    card.addEventListener("click", () => openPlayer(games.find(game => game.slug === card.dataset.slug)));
   });
+  status.textContent = `${visible.length} of ${games.length} games`;
 }
 
 function openPlayer(game) {
-  if (!game) return;
+  const gameUrl = game && safeGameUrl(game);
+  if (!gameUrl) return;
   selectedGame = game;
-  document.querySelector("#playerTitle").textContent = game.title;
-  document.querySelector("#playerCategory").textContent = `${game.category} · ${game.license}`;
+  document.querySelector("#playerTitle").textContent = game.name;
+  document.querySelector("#playerCategory").textContent = `${game.category} · Open-source collection`;
   document.querySelector("#stageTitle").textContent = "Ready to play";
-  document.querySelector("#stageDescription").textContent = `${game.description} The game loads from its official demo site.`;
-  document.querySelector("#stageIcon").textContent = game.icon;
-  sourceLink.href = game.sourceUrl;
-  playableLink.href = game.playableUrl;
+  document.querySelector("#stageDescription").textContent = `${game.description || "Play this browser game."} If embedding is blocked, open the game directly in a new tab.`;
+  sourceLink.href = `${SOURCE_REPO}/tree/main/${game.path.split("/").slice(0, -1).join("/")}`;
+  playableLink.href = gameUrl;
   frame.src = "about:blank";
   frame.hidden = true;
   stageContent.hidden = false;
@@ -117,19 +102,29 @@ function openPlayer(game) {
   dialog.showModal();
 }
 
+async function loadCatalog() {
+  try {
+    const response = await fetch(CATALOG_URL, { cache: "no-cache" });
+    if (!response.ok) throw new Error(`Catalog request failed (${response.status})`);
+    const catalog = await response.json();
+    if (!Array.isArray(catalog.games) || catalog.games.length < 100) throw new Error("The catalog did not contain at least 100 games.");
+    games = catalog.games.filter(game => game && game.slug && game.name && safeGameUrl(game));
+    if (games.length < 100) throw new Error("Fewer than 100 playable game entries were valid.");
+    setCategories(catalog.categories || []);
+    renderGames();
+  } catch (error) {
+    console.error("Could not load the game catalog:", error);
+    status.innerHTML = `Could not load the 100+ game catalog. <a href="${SOURCE_REPO}" target="_blank" rel="noopener noreferrer">Browse the collection on GitHub</a>.`;
+    grid.innerHTML = '<p class="empty-state">The catalog could not be loaded. Please try again or browse the linked collection.</p>';
+  }
+}
+
 document.querySelector("#searchButton").addEventListener("click", () => {
   searchPanel.classList.toggle("open");
   searchPanel.setAttribute("aria-hidden", String(!searchPanel.classList.contains("open")));
   if (searchPanel.classList.contains("open")) searchInput.focus();
 });
 searchInput.addEventListener("input", renderGames);
-
-categoryButtons.forEach(button => button.addEventListener("click", () => {
-  categoryButtons.forEach(item => item.classList.remove("active"));
-  button.classList.add("active");
-  activeCategory = button.dataset.category;
-  renderGames();
-}));
 
 document.querySelector("#sortButton").addEventListener("click", event => {
   ascending = !ascending;
@@ -147,9 +142,9 @@ dialog.addEventListener("close", () => {
 });
 stagePlay.addEventListener("click", () => {
   if (!selectedGame) return;
-  frame.src = selectedGame.playableUrl;
+  frame.src = safeGameUrl(selectedGame);
   frame.hidden = false;
   stageContent.hidden = true;
 });
 
-renderGames();
+loadCatalog();
