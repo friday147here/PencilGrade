@@ -64,9 +64,12 @@
           <span class="player-category" id="playerCategory">Game</span>
           <h2 id="playerTitle">Game Title</h2>
         </div>
-        <button class="close-button" id="closePlayer" aria-label="Close game">×</button>
+        <div class="player-actions">
+          <button class="fullscreen-button" id="fullscreenButton" type="button" aria-label="View game fullscreen" title="View game fullscreen">⛶ <span>Fullscreen</span></button>
+          <button class="close-button" id="closePlayer" aria-label="Close game">×</button>
+        </div>
       </header>
-      <div class="game-stage">
+      <div class="game-stage" id="gameStage">
         <div class="stage-content" id="stageContent">
           <div class="stage-icon" id="stageIcon" aria-hidden="true">◆</div>
           <h3 id="stageTitle">Ready to play</h3>

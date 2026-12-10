@@ -1,7 +1,6 @@
 const CATALOG_URL = "https://raw.githubusercontent.com/sausi-7/games/main/games/registry.json";
 const GAME_HOST = "https://sausi-7.github.io/games/";
 const SOURCE_REPO = "https://github.com/sausi-7/games";
-const SOURCE_LICENSE = `${SOURCE_REPO}/blob/main/LICENSE`;
 const CATEGORY_STYLE = {
   puzzle: ["#e3e1f1", "#7768b5", "🧩"],
   arcade: ["#f4dfeb", "#c05b91", "🕹️"],
@@ -9,7 +8,7 @@ const CATEGORY_STYLE = {
   racing: ["#e8e4d7", "#c35f48", "🏎️"],
   sports: ["#dce9df", "#4e8d68", "⚽"],
   platformer: ["#dce8ed", "#4d8da0", "🏃"],
-  casual: ["#f3e5e9", "#bd6e8b", "🎈"],
+  casual: ["#f3e5e9", "#bd6e8b", ""],
   board: ["#e6e2d9", "#82785e", "♟️"],
   "word-quiz": ["#e1e8f4", "#5879b0", "📝"],
   "3d": ["#e5ddf0", "#7956a6", "🌐"]
@@ -21,6 +20,8 @@ const searchPanel = document.querySelector("#searchPanel");
 const searchInput = document.querySelector("#searchInput");
 const dialog = document.querySelector("#playerDialog");
 const frame = document.querySelector("#gameFrame");
+const gameStage = document.querySelector("#gameStage");
+const fullscreenButton = document.querySelector("#fullscreenButton");
 const stageContent = document.querySelector("#stageContent");
 const stagePlay = document.querySelector("#stagePlay");
 const sourceLink = document.querySelector("#gameSource");
@@ -68,7 +69,7 @@ function renderGames() {
     return `
       <button class="game-card" type="button" data-slug="${escapeHTML(game.slug)}" aria-label="Play ${escapeHTML(game.name)}">
         <div class="game-art" style="--card-bg:${bg};--shape:${shape};--tilt:0deg">
-          <span class="shape-main" aria-hidden="true">${icon}</span>
+          <span class="shape-main" aria-hidden="true">${icon || "🎈"}</span>
           <span class="game-art-label">Play now ↗</span>
         </div>
         <div class="game-info"><h2>${escapeHTML(game.name)}</h2><span>${escapeHTML(game.category)}</span></div>
@@ -99,6 +100,7 @@ function openPlayer(game) {
   stageContent.hidden = false;
   stagePlay.disabled = false;
   stagePlay.textContent = "Start game";
+  fullscreenButton.disabled = true;
   dialog.showModal();
 }
 
@@ -137,14 +139,33 @@ dialog.addEventListener("click", event => {
   if (event.target === dialog) dialog.close();
 });
 dialog.addEventListener("close", () => {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   frame.src = "about:blank";
   selectedGame = null;
+  fullscreenButton.disabled = true;
 });
 stagePlay.addEventListener("click", () => {
   if (!selectedGame) return;
   frame.src = safeGameUrl(selectedGame);
   frame.hidden = false;
   stageContent.hidden = true;
+  fullscreenButton.disabled = false;
+});
+fullscreenButton.addEventListener("click", async () => {
+  if (!selectedGame) return;
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await gameStage.requestFullscreen();
+  } catch (error) {
+    console.warn("Fullscreen is not available in this browser.", error);
+    playableLink.click();
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  const isFullscreen = document.fullscreenElement === gameStage;
+  fullscreenButton.setAttribute("aria-label", isFullscreen ? "Exit fullscreen" : "View game fullscreen");
+  fullscreenButton.title = isFullscreen ? "Exit fullscreen" : "View game fullscreen";
+  fullscreenButton.querySelector("span").textContent = isFullscreen ? "Exit fullscreen" : "Fullscreen";
 });
 
 loadCatalog();
