@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5">
+  <meta name="description" content="Submit your browser game to PencilGrade for review.">
+  <title>Submit a game — PencilGrade</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="submit.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="PencilGrade home">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span>PencilGrade</span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="index.html#games">Games</a>
+      <a class="active" href="submit.html" aria-current="page">Submit a game</a>
+    </nav>
+    <a class="back-link" href="index.html">← All games</a>
+  </header>
+
+  <main class="submit-main">
+    <section class="submit-intro">
+      <p class="eyebrow">CREATOR SUBMISSIONS</p>
+      <h1>Share your<br><span>game with us.</span></h1>
+      <p>Send us your browser game for review. We accept HTML, embed snippets, JavaScript, or Python source, or a ZIP containing your game files.</p>
+    </section>
+
+    <form class="submission-form" id="submissionForm">
+      <div class="form-heading">
+        <h2>Game submission</h2>
+        <p>Fields marked <span aria-hidden="true">*</span> are required.</p>
+      </div>
+
+      <label class="field-label" for="creatorName">Creator name <span aria-hidden="true">*</span></label>
+      <p class="field-hint" id="creatorHint">This is the name that will be displayed above your game if it is published. Use a creator name or nickname—do not use your real name.</p>
+      <input id="creatorName" name="creatorName" type="text" maxlength="40" autocomplete="nickname" aria-describedby="creatorHint" placeholder="e.g. PixelFox" required>
+
+      <label class="field-label" for="gameTitle">Game title <span aria-hidden="true">*</span></label>
+      <input id="gameTitle" name="gameTitle" type="text" maxlength="70" placeholder="Name your game" required>
+
+      <label class="field-label" for="gameDescription">Short description</label>
+      <textarea id="gameDescription" name="gameDescription" rows="3" maxlength="240" placeholder="What should players know about your game?"></textarea>
+
+      <fieldset class="source-choice">
+        <legend>How would you like to provide your game? <span aria-hidden="true">*</span></legend>
+        <label class="choice-card">
+          <input type="radio" name="sourceType" value="code" checked>
+          <span><strong>Paste code</strong><small>HTML, embed code, JavaScript, or Python</small></span>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="sourceType" value="zip">
+          <span><strong>Upload a ZIP</strong><small>Upload a ZIP containing your game and its assets</small></span>
+        </label>
+      </fieldset>
+
+      <div id="codeFields">
+        <label class="field-label" for="codeType">Code type <span aria-hidden="true">*</span></label>
+        <select id="codeType" name="codeType">
+          <option value="html">HTML</option>
+          <option value="embed">Embed snippet</option>
+          <option value="javascript">JavaScript</option>
+          <option value="python">Python</option>
+        </select>
+        <label class="field-label" for="gameCode">Game code <span aria-hidden="true">*</span></label>
+        <p class="field-hint">Paste your code here. Code is kept as text for review; it will not run on this page.</p>
+        <textarea id="gameCode" name="gameCode" class="code-input" rows="14" spellcheck="false" placeholder="Paste your game code here…" required></textarea>
+      </div>
+
+      <div id="zipFields" hidden>
+        <label class="field-label" for="gameZip">Game ZIP file <span aria-hidden="true">*</span></label>
+        <p class="field-hint">ZIP only, up to 25 MB. Include an index.html and any assets your game needs. Uploaded files are not executed in this site.</p>
+        <input id="gameZip" name="gameZip" type="file" accept=".zip,application/zip,application/x-zip-compressed">
+      </div>
+
+      <label class="consent-row">
+        <input id="permission" name="permission" type="checkbox" required>
+        <span>I made this game or have permission to submit it, and I understand submissions are reviewed before they can appear on PencilGrade.</span>
+      </label>
+
+      <div class="form-actions">
+        <button class="play-button submit-button" type="submit">Prepare submission</button>
+        <a class="cancel-link" href="index.html">Cancel</a>
+      </div>
+      <div class="submission-result" id="submissionResult" role="status" aria-live="polite" hidden></div>
+    </form>
+  </main>
+
+  <footer>
+    <a class="brand footer-brand" href="index.html"><span class="brand-mark">P</span><span>PencilGrade</span></a>
+    <p>Fast play. Clean design.</p>
+  </footer>
+  <script src="submit.js"></script>
+</body>
+</html>
