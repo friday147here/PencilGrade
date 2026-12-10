@@ -29,10 +29,13 @@
 .choice-card strong, .choice-card small { display: block; }
 .choice-card strong { font-size: 13px; }
 .choice-card small { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.thumbnail-preview { display: block; width: min(100%, 360px); max-height: 220px; margin-top: 14px; border: 1px solid var(--line); border-radius: 5px; object-fit: contain; object-position: left center; background: #f5f6f2; }
+.thumbnail-preview[hidden] { display: none; }
 .consent-row { display: flex; align-items: flex-start; gap: 10px; margin: 26px 0; color: #4f5c51; font-size: 12px; line-height: 1.55; }
 .consent-row input { flex: 0 0 auto; margin-top: 2px; }
 .form-actions { display: flex; align-items: center; gap: 20px; }
 .submit-button { font-size: 14px; }
+.submit-button:disabled { cursor: wait; opacity: .7; }
 .cancel-link { color: var(--muted); font-size: 13px; font-weight: 700; text-decoration: none; }
 .submission-result { margin-top: 24px; padding: 18px; border: 1px solid #cbd9c7; border-radius: 5px; background: #f3f7f1; }
 .submission-result p { margin: 0 0 14px; color: #405343; font-size: 13px; line-height: 1.6; }

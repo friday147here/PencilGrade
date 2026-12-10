@@ -27,7 +27,7 @@
     <section class="submit-intro">
       <p class="eyebrow">CREATOR SUBMISSIONS</p>
       <h1>Share your<br><span>game with us.</span></h1>
-      <p>Send us your browser game for review. We accept HTML, embed snippets, JavaScript, or Python source, or a ZIP containing your game files.</p>
+      <p>Prepare your game for review. You can paste HTML, embed, JavaScript, or Python code, or provide a ZIP with your game files. A thumbnail is required.</p>
     </section>
 
     <form class="submission-form" id="submissionForm">
@@ -50,11 +50,11 @@
         <legend>How would you like to provide your game? <span aria-hidden="true">*</span></legend>
         <label class="choice-card">
           <input type="radio" name="sourceType" value="code" checked>
-          <span><strong>Paste code</strong><small>HTML, embed code, JavaScript, or Python</small></span>
+          <span><strong>Paste code</strong><small>HTML, embed snippet, JavaScript, or Python</small></span>
         </label>
         <label class="choice-card">
           <input type="radio" name="sourceType" value="zip">
-          <span><strong>Upload a ZIP</strong><small>Upload a ZIP containing your game and its assets</small></span>
+          <span><strong>Upload a ZIP</strong><small>ZIP containing your game and its assets</small></span>
         </label>
       </fieldset>
 
@@ -73,8 +73,15 @@
 
       <div id="zipFields" hidden>
         <label class="field-label" for="gameZip">Game ZIP file <span aria-hidden="true">*</span></label>
-        <p class="field-hint">ZIP only, up to 25 MB. Include an index.html and any assets your game needs. Uploaded files are not executed in this site.</p>
+        <p class="field-hint">ZIP only, up to 25 MB. Include an index.html and any assets your game needs. The ZIP is not uploaded automatically—you will attach it to the GitHub submission.</p>
         <input id="gameZip" name="gameZip" type="file" accept=".zip,application/zip,application/x-zip-compressed">
+      </div>
+
+      <div class="thumbnail-field">
+        <label class="field-label" for="gameThumbnail">Game thumbnail <span aria-hidden="true">*</span></label>
+        <p class="field-hint" id="thumbnailHint">Upload a PNG, JPG, or WebP image (up to 3 MB). This image represents your game in the catalog.</p>
+        <input id="gameThumbnail" name="gameThumbnail" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="thumbnailHint" required>
+        <img id="thumbnailPreview" class="thumbnail-preview" alt="Preview of the selected game thumbnail" hidden>
       </div>
 
       <label class="consent-row">

@@ -3,8 +3,13 @@ const codeFields = document.querySelector("#codeFields");
 const zipFields = document.querySelector("#zipFields");
 const codeInput = document.querySelector("#gameCode");
 const zipInput = document.querySelector("#gameZip");
+const thumbnailInput = document.querySelector("#gameThumbnail");
+const thumbnailPreview = document.querySelector("#thumbnailPreview");
 const result = document.querySelector("#submissionResult");
 const MAX_ZIP_SIZE = 25 * 1024 * 1024;
+const MAX_THUMBNAIL_SIZE = 3 * 1024 * 1024;
+const ALLOWED_THUMBNAIL_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+let thumbnailPreviewUrl = null;
 
 function selectedSourceType() {
   return form.querySelector('input[name="sourceType"]:checked').value;
@@ -16,26 +21,87 @@ function updateSourceFields() {
   zipFields.hidden = !useZip;
   codeInput.required = !useZip;
   zipInput.required = useZip;
+  if (useZip) codeInput.setCustomValidity("");
+  else zipInput.setCustomValidity("");
+}
+
+function readAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.addEventListener("load", () => resolve(reader.result));
+    reader.addEventListener("error", () => reject(new Error("Could not read the thumbnail file.")));
+    reader.readAsDataURL(file);
+  });
+}
+
+function safeFileName(value) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "game";
 }
 
 form.querySelectorAll('input[name="sourceType"]').forEach(input => {
   input.addEventListener("change", updateSourceFields);
 });
 
-form.addEventListener("submit", event => {
+thumbnailInput.addEventListener("change", () => {
+  thumbnailInput.setCustomValidity("");
+  if (thumbnailPreviewUrl) URL.revokeObjectURL(thumbnailPreviewUrl);
+  thumbnailPreviewUrl = null;
+  thumbnailPreview.hidden = true;
+  thumbnailPreview.removeAttribute("src");
+
+  const file = thumbnailInput.files[0];
+  if (!file) return;
+  if (!ALLOWED_THUMBNAIL_TYPES.has(file.type)) {
+    thumbnailInput.setCustomValidity("Choose a PNG, JPG, or WebP image.");
+    thumbnailInput.reportValidity();
+    thumbnailInput.value = "";
+    return;
+  }
+  if (file.size > MAX_THUMBNAIL_SIZE) {
+    thumbnailInput.setCustomValidity("The thumbnail must be 3 MB or smaller.");
+    thumbnailInput.reportValidity();
+    thumbnailInput.value = "";
+    return;
+  }
+  thumbnailPreviewUrl = URL.createObjectURL(file);
+  thumbnailPreview.src = thumbnailPreviewUrl;
+  thumbnailPreview.hidden = false;
+});
+
+zipInput.addEventListener("change", () => zipInput.setCustomValidity(""));
+
+form.addEventListener("submit", async event => {
   event.preventDefault();
   result.hidden = true;
-  result.textContent = "";
+  result.replaceChildren();
 
   const sourceType = selectedSourceType();
-  const file = zipInput.files[0];
+  const zipFile = zipInput.files[0];
+  const thumbnailFile = thumbnailInput.files[0];
+
+  if (!thumbnailFile) {
+    thumbnailInput.setCustomValidity("Upload a game thumbnail to continue.");
+    thumbnailInput.reportValidity();
+    return;
+  }
+  if (!ALLOWED_THUMBNAIL_TYPES.has(thumbnailFile.type)) {
+    thumbnailInput.setCustomValidity("Choose a PNG, JPG, or WebP image.");
+    thumbnailInput.reportValidity();
+    return;
+  }
+  if (thumbnailFile.size > MAX_THUMBNAIL_SIZE) {
+    thumbnailInput.setCustomValidity("The thumbnail must be 3 MB or smaller.");
+    thumbnailInput.reportValidity();
+    return;
+  }
+
   if (sourceType === "zip") {
-    if (!file || !file.name.toLowerCase().endsWith(".zip")) {
+    if (!zipFile || !zipFile.name.toLowerCase().endsWith(".zip")) {
       zipInput.setCustomValidity("Choose a .zip file containing your game.");
       zipInput.reportValidity();
       return;
     }
-    if (file.size > MAX_ZIP_SIZE) {
+    if (zipFile.size > MAX_ZIP_SIZE) {
       zipInput.setCustomValidity("The ZIP must be 25 MB or smaller.");
       zipInput.reportValidity();
       return;
@@ -44,50 +110,70 @@ form.addEventListener("submit", event => {
   }
   if (!form.reportValidity()) return;
 
-  const submission = {
-    creatorName: form.elements.creatorName.value.trim(),
-    gameTitle: form.elements.gameTitle.value.trim(),
-    description: form.elements.gameDescription.value.trim(),
-    submittedAt: new Date().toISOString(),
-    source: sourceType === "code"
-      ? { type: form.elements.codeType.value, code: codeInput.value }
-      : { type: "zip", fileName: file.name, note: "Attach the original ZIP file to the GitHub issue along with this submission JSON." }
-  };
+  const submitButton = form.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  submitButton.textContent = "Preparing…";
 
-  const json = JSON.stringify(submission, null, 2);
-  const blob = new Blob([json], { type: "application/json" });
-  const downloadUrl = URL.createObjectURL(blob);
-  const downloadLink = document.createElement("a");
-  downloadLink.href = downloadUrl;
-  downloadLink.download = `${submission.gameTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "game"}-submission.json`;
-  document.body.append(downloadLink);
-  downloadLink.click();
-  downloadLink.remove();
-  URL.revokeObjectURL(downloadUrl);
+  try {
+    const submission = {
+      creatorName: form.elements.creatorName.value.trim(),
+      gameTitle: form.elements.gameTitle.value.trim(),
+      description: form.elements.gameDescription.value.trim(),
+      submittedAt: new Date().toISOString(),
+      thumbnail: {
+        fileName: thumbnailFile.name,
+        mimeType: thumbnailFile.type,
+        dataUrl: await readAsDataUrl(thumbnailFile)
+      },
+      source: sourceType === "code"
+        ? { type: form.elements.codeType.value, code: codeInput.value }
+        : { type: "zip", fileName: zipFile.name, attachSeparately: true }
+    };
 
-  const issueTitle = encodeURIComponent(`Game submission: ${submission.gameTitle}`);
-  const issueBody = encodeURIComponent([
-    "I have prepared my submission JSON file and will attach it to this issue.",
-    sourceType === "zip" ? `I will also attach the game ZIP: ${file.name}` : "The submission JSON includes my pasted source code.",
-    "",
-    "Please review the attached submission. I understand the game will be reviewed before publication."
-  ].join("\n"));
-  const issueUrl = `https://github.com/friday147here/PencilGrade/issues/new?title=${issueTitle}&body=${issueBody}`;
+    const blob = new Blob([JSON.stringify(submission, null, 2)], { type: "application/json" });
+    const downloadUrl = URL.createObjectURL(blob);
+    const downloadLink = document.createElement("a");
+    downloadLink.href = downloadUrl;
+    downloadLink.download = `${safeFileName(submission.gameTitle)}-submission.json`;
+    document.body.append(downloadLink);
+    downloadLink.click();
+    downloadLink.remove();
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
 
-  result.innerHTML = "";
-  const message = document.createElement("p");
-  message.textContent = sourceType === "zip"
-    ? "Your submission details were downloaded. Attach both the JSON file and your original ZIP to the GitHub issue."
-    : "Your submission and pasted code were downloaded as JSON. Attach that file to the GitHub issue.";
-  const issueLink = document.createElement("a");
-  issueLink.href = issueUrl;
-  issueLink.target = "_blank";
-  issueLink.rel = "noopener noreferrer";
-  issueLink.className = "play-button issue-button";
-  issueLink.textContent = "Continue to submit on GitHub ↗";
-  result.append(message, issueLink);
-  result.hidden = false;
+    const issueTitle = encodeURIComponent(`Game submission: ${submission.gameTitle}`);
+    const issueBody = encodeURIComponent([
+      "I have downloaded my submission JSON and will attach it to this issue.",
+      `Creator display name: ${submission.creatorName}`,
+      `Game title: ${submission.gameTitle}`,
+      sourceType === "zip" ? `I will also attach the game ZIP file: ${zipFile.name}` : "The submission JSON includes my pasted source code.",
+      `The submission JSON includes the uploaded thumbnail: ${thumbnailFile.name}`,
+      "",
+      "Please review the attached submission. I understand the game will be reviewed before publication."
+    ].join("\n"));
+    const issueUrl = `https://github.com/friday147here/PencilGrade/issues/new?title=${issueTitle}&body=${issueBody}`;
+
+    const message = document.createElement("p");
+    message.textContent = sourceType === "zip"
+      ? "Your submission JSON (including the thumbnail) was downloaded. To finish submitting, open the GitHub issue, attach that JSON file and your original game ZIP, then submit the issue."
+      : "Your submission JSON (including the thumbnail and pasted code) was downloaded. To finish submitting, open the GitHub issue, attach the JSON file, then submit the issue.";
+    const issueLink = document.createElement("a");
+    issueLink.href = issueUrl;
+    issueLink.target = "_blank";
+    issueLink.rel = "noopener noreferrer";
+    issueLink.className = "play-button issue-button";
+    issueLink.textContent = "Continue to submit on GitHub ↗";
+    result.append(message, issueLink);
+    result.hidden = false;
+  } catch (error) {
+    console.error("Could not prepare submission", error);
+    const message = document.createElement("p");
+    message.textContent = "We could not prepare the submission file. Please check the selected files and try again.";
+    result.append(message);
+    result.hidden = false;
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "Prepare submission";
+  }
 });
 
-zipInput.addEventListener("change", () => zipInput.setCustomValidity(""));
 updateSourceFields();
