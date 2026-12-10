@@ -1,16 +1,64 @@
 const games = [
-  { title: "Neon Dash", category: "action", icon: "◆", bg: "#dfe8da", shape: "#7e9f80", tilt: "8deg" },
-  { title: "Tile Logic", category: "puzzle", icon: "▦", bg: "#e8e3d5", shape: "#c39b66", tilt: "-4deg" },
-  { title: "Pocket Racer", category: "racing", icon: "▲", bg: "#d8e2e4", shape: "#738f94", tilt: "12deg" },
-  { title: "Orbit", category: "arcade", icon: "○", bg: "#e1dbe7", shape: "#8e7f9b", tilt: "0deg" },
-  { title: "Block Summit", category: "puzzle", icon: "▰", bg: "#e8dfd4", shape: "#ad7d56", tilt: "-8deg" },
-  { title: "Field Notes", category: "strategy", icon: "✦", bg: "#dde7d9", shape: "#83996f", tilt: "4deg" },
-  { title: "Red Shift", category: "racing", icon: "▶", bg: "#e6dad6", shape: "#a97568", tilt: "-12deg" },
-  { title: "Jump Study", category: "action", icon: "↗", bg: "#dde2eb", shape: "#72829e", tilt: "6deg" },
-  { title: "Number Garden", category: "strategy", icon: "✿", bg: "#dfe5cf", shape: "#81946a", tilt: "0deg" },
-  { title: "Soft Bounce", category: "arcade", icon: "●", bg: "#e7dfeb", shape: "#9a839f", tilt: "10deg" },
-  { title: "Grid Runner", category: "arcade", icon: "▥", bg: "#d6e3df", shape: "#718e87", tilt: "-5deg" },
-  { title: "Stone Match", category: "puzzle", icon: "◈", bg: "#e6e1d8", shape: "#9b927b", tilt: "5deg" }
+  {
+    title: "2048",
+    category: "puzzle",
+    icon: "▦",
+    bg: "#eee4da",
+    shape: "#edc22e",
+    tilt: "0deg",
+    playableUrl: "https://gabrielecirulli.github.io/2048/",
+    sourceUrl: "https://github.com/gabrielecirulli/2048",
+    license: "MIT",
+    description: "Combine matching tiles to reach 2048."
+  },
+  {
+    title: "Floppy Bird",
+    category: "arcade",
+    icon: "🐤",
+    bg: "#d8edf2",
+    shape: "#e4ad43",
+    tilt: "-8deg",
+    playableUrl: "https://nebez.github.io/floppybird/",
+    sourceUrl: "https://github.com/nebez/floppybird",
+    license: "Apache-2.0",
+    description: "Guide the bird through the pipes in this browser arcade game."
+  },
+  {
+    title: "JavaScript Tetris",
+    category: "puzzle",
+    icon: "▰",
+    bg: "#e3e1f1",
+    shape: "#7768b5",
+    tilt: "0deg",
+    playableUrl: "https://jakesgordon.com/writing/javascript-tetris/",
+    sourceUrl: "https://github.com/jakesgordon/javascript-tetris",
+    license: "MIT",
+    description: "Arrange falling blocks and clear complete rows."
+  },
+  {
+    title: "JavaScript Racer",
+    category: "racing",
+    icon: "▶",
+    bg: "#e8e4d7",
+    shape: "#c35f48",
+    tilt: "12deg",
+    playableUrl: "https://jakesgordon.com/writing/javascript-racer/",
+    sourceUrl: "https://github.com/jakesgordon/javascript-racer",
+    license: "MIT",
+    description: "A classic pseudo-3D, OutRun-style racing game."
+  },
+  {
+    title: "HTML5 Asteroids",
+    category: "arcade",
+    icon: "✦",
+    bg: "#dce4e8",
+    shape: "#566d84",
+    tilt: "18deg",
+    playableUrl: "https://dmcinnes.github.io/HTML5-Asteroids/",
+    sourceUrl: "https://github.com/dmcinnes/HTML5-Asteroids",
+    license: "MIT",
+    description: "Pilot your ship, blast asteroids, and stay alive."
+  }
 ];
 
 const grid = document.querySelector("#games");
@@ -18,39 +66,54 @@ const categoryButtons = document.querySelectorAll(".category");
 const searchPanel = document.querySelector("#searchPanel");
 const searchInput = document.querySelector("#searchInput");
 const dialog = document.querySelector("#playerDialog");
+const frame = document.querySelector("#gameFrame");
+const stageContent = document.querySelector("#stageContent");
+const stagePlay = document.querySelector("#stagePlay");
+const sourceLink = document.querySelector("#gameSource");
+const playableLink = document.querySelector("#gameNewTab");
 let activeCategory = "all";
 let ascending = true;
+let selectedGame = null;
 
 function renderGames() {
   const query = searchInput.value.trim().toLowerCase();
   const visible = games
     .filter(game => activeCategory === "all" || game.category === activeCategory)
-    .filter(game => !query || `${game.title} ${game.category}`.toLowerCase().includes(query))
+    .filter(game => !query || `${game.title} ${game.category} ${game.description}`.toLowerCase().includes(query))
     .sort((a, b) => ascending ? a.title.localeCompare(b.title) : b.title.localeCompare(a.title));
 
   grid.innerHTML = visible.map(game => `
-    <button class="game-card" data-title="${game.title}" data-category="${game.category}" data-icon="${game.icon}">
+    <button class="game-card" type="button" data-title="${game.title}">
       <div class="game-art" style="--card-bg:${game.bg};--shape:${game.shape};--tilt:${game.tilt}">
-        <span class="shape-main"></span>
+        <span class="shape-main" aria-hidden="true">${game.icon}</span>
+        <span class="game-art-label">Play now ↗</span>
       </div>
       <div class="game-info"><h2>${game.title}</h2><span>${game.category}</span></div>
+      <p class="game-description">${game.description}</p>
+      <span class="license-tag">${game.license}</span>
     </button>
-  `).join("") || `<p>No games found.</p>`;
+  `).join("") || `<p class="empty-state">No games found. Try another search or category.</p>`;
 
-  document.querySelectorAll(".game-card").forEach(card => {
-    card.addEventListener("click", () => openPlayer(card));
+  grid.querySelectorAll(".game-card").forEach(card => {
+    card.addEventListener("click", () => openPlayer(games.find(game => game.title === card.dataset.title)));
   });
 }
 
-function openPlayer(card) {
-  const title = card.dataset.title;
-  const category = card.dataset.category;
-  document.querySelector("#playerTitle").textContent = title;
-  document.querySelector("#playerCategory").textContent = category;
+function openPlayer(game) {
+  if (!game) return;
+  selectedGame = game;
+  document.querySelector("#playerTitle").textContent = game.title;
+  document.querySelector("#playerCategory").textContent = `${game.category} · ${game.license}`;
   document.querySelector("#stageTitle").textContent = "Ready to play";
-  document.querySelector("#stageDescription").textContent = `${title} is ready for instant play.`;
-  document.querySelector("#stageIcon").textContent = card.dataset.icon;
-  document.querySelector("#stagePlay").textContent = "Start game";
+  document.querySelector("#stageDescription").textContent = `${game.description} The game loads from its official demo site.`;
+  document.querySelector("#stageIcon").textContent = game.icon;
+  sourceLink.href = game.sourceUrl;
+  playableLink.href = game.playableUrl;
+  frame.src = "about:blank";
+  frame.hidden = true;
+  stageContent.hidden = false;
+  stagePlay.disabled = false;
+  stagePlay.textContent = "Start game";
   dialog.showModal();
 }
 
@@ -70,7 +133,7 @@ categoryButtons.forEach(button => button.addEventListener("click", () => {
 
 document.querySelector("#sortButton").addEventListener("click", event => {
   ascending = !ascending;
-  event.currentTarget.firstChild.textContent = ascending ? "Popular " : "A–Z ";
+  event.currentTarget.firstChild.textContent = ascending ? "A–Z " : "Z–A ";
   renderGames();
 });
 
@@ -78,10 +141,15 @@ document.querySelector("#closePlayer").addEventListener("click", () => dialog.cl
 dialog.addEventListener("click", event => {
   if (event.target === dialog) dialog.close();
 });
-document.querySelector("#stagePlay").addEventListener("click", event => {
-  event.currentTarget.textContent = "Playing…";
-  document.querySelector("#stageTitle").textContent = "Game started";
-  document.querySelector("#stageDescription").textContent = "Enjoy your session.";
+dialog.addEventListener("close", () => {
+  frame.src = "about:blank";
+  selectedGame = null;
+});
+stagePlay.addEventListener("click", () => {
+  if (!selectedGame) return;
+  frame.src = selectedGame.playableUrl;
+  frame.hidden = false;
+  stageContent.hidden = true;
 });
 
 renderGames();

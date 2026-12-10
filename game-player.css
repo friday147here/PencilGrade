@@ -1,0 +1,70 @@
+/* Catalog cards and playable-demo dialog additions. */
+.shape-main {
+  display: grid;
+  place-items: center;
+  font-size: clamp(30px, 5vw, 58px);
+  color: white;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, .18);
+}
+.game-art-label {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.86);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .18s ease, transform .18s ease;
+}
+.game-card:hover .game-art-label,
+.game-card:focus-visible .game-art-label { opacity: 1; transform: translateY(0); }
+.game-card:focus-visible { outline: 2px solid var(--green-dark); outline-offset: 4px; }
+.game-description {
+  min-height: 36px;
+  margin: 7px 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.license-tag {
+  display: inline-block;
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--green-dark);
+  font-size: 10px;
+  font-weight: 800;
+}
+.empty-state { grid-column: 1 / -1; color: var(--muted); }
+.player-shell { grid-template-rows: 82px minmax(240px, 1fr) auto; }
+.game-stage { position: relative; min-height: 260px; overflow: hidden; }
+.game-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 260px;
+  border: 0;
+  background: white;
+}
+.game-frame[hidden] { display: none; }
+.stage-content[hidden] { display: none; }
+.player-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 12px 20px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 12px;
+}
+.player-links a { color: var(--green-dark); font-weight: 700; }
+.player-links a:hover { color: var(--ink); }
+@media (max-width: 620px) {
+  .player-links { align-items: flex-start; flex-direction: column; }
+  .game-description { min-height: 54px; }
+}
