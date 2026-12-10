@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5">
+  <meta name="description" content="PencilGrade is a clean, fast browser gaming portal for instant play.">
+  <title>PencilGrade — Fast Browser Games</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="PencilGrade home">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span>PencilGrade</span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a class="active" href="#games">Games</a>
+      <a href="#categories">Categories</a>
+      <a href="#about">About</a>
+    </nav>
+    <button class="search-button" id="searchButton" aria-label="Search games">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4"></path></svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">BROWSER GAME PORTAL</p>
+        <h1>Quick games.<br><span>No distractions.</span></h1>
+      </div>
+      <p class="hero-copy">Jump into a growing collection of fast, lightweight games designed for instant play.</p>
+    </section>
+
+    <section class="search-panel" id="searchPanel" aria-hidden="true">
+      <label for="searchInput">Search games</label>
+      <input id="searchInput" type="search" placeholder="Try “puzzle” or “race”">
+    </section>
+
+    <section class="controls" id="categories" aria-label="Game categories">
+      <div class="category-list" role="list">
+        <button class="category active" data-category="all">All Games</button>
+        <button class="category" data-category="action">Action</button>
+        <button class="category" data-category="puzzle">Puzzle</button>
+        <button class="category" data-category="racing">Racing</button>
+        <button class="category" data-category="strategy">Strategy</button>
+        <button class="category" data-category="arcade">Arcade</button>
+      </div>
+      <button class="sort-button" id="sortButton" aria-label="Sort games">
+        Popular <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"></path></svg>
+      </button>
+    </section>
+
+    <section class="game-grid" id="games" aria-live="polite"></section>
+  </main>
+
+  <footer id="about">
+    <a class="brand footer-brand" href="#"><span class="brand-mark">P</span><span>PencilGrade</span></a>
+    <p>Fast play. Clean design.</p>
+  </footer>
+
+  <dialog class="player-dialog" id="playerDialog">
+    <div class="player-shell">
+      <header class="player-header">
+        <div>
+          <span class="player-category" id="playerCategory">Game</span>
+          <h2 id="playerTitle">Game Title</h2>
+        </div>
+        <button class="close-button" id="closePlayer" aria-label="Close game">×</button>
+      </header>
+      <div class="game-stage">
+        <div class="stage-content">
+          <div class="stage-icon" id="stageIcon">◆</div>
+          <h3 id="stageTitle">Ready to play</h3>
+          <p id="stageDescription">This demo player is ready for your game.</p>
+          <button class="play-button" id="stagePlay">Start game</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
