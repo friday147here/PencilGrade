@@ -1,6 +1,7 @@
 const CATALOG_URL = "https://raw.githubusercontent.com/sausi-7/games/main/games/registry.json";
 const GAME_HOST = "https://sausi-7.github.io/games/";
 const SOURCE_REPO = "https://github.com/sausi-7/games";
+const PUBLISHED_CATALOG_URL = "published-games.json";
 const CATEGORY_STYLE = {
   puzzle: ["#e3e1f1", "#7768b5", "🧩"],
   arcade: ["#f4dfeb", "#c05b91", "🕹️"],
@@ -26,6 +27,7 @@ const stageContent = document.querySelector("#stageContent");
 const stagePlay = document.querySelector("#stagePlay");
 const sourceLink = document.querySelector("#gameSource");
 const playableLink = document.querySelector("#gameNewTab");
+const licenseLink = document.querySelector("#gameLicense");
 const status = document.querySelector("#catalogStatus");
 let games = [];
 let activeCategory = "all";
@@ -39,8 +41,26 @@ function escapeHTML(value) {
 }
 
 function safeGameUrl(game) {
+  if (game.creatorName && typeof game.url === "string") {
+    try {
+      const url = new URL(game.url);
+      return url.protocol === "https:" && url.origin !== window.location.origin ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
   if (typeof game.path !== "string" || !game.path.startsWith("games/") || game.path.split("/").includes("..")) return null;
   return new URL(game.path, GAME_HOST).href;
+}
+
+function safeThumbnailUrl(game) {
+  if (!game.creatorName || typeof game.thumbnailUrl !== "string") return null;
+  try {
+    const url = new URL(game.thumbnailUrl);
+    return url.protocol === "https:" && url.origin !== window.location.origin ? url.href : null;
+  } catch {
+    return null;
+  }
 }
 
 function setCategories(categories) {
@@ -66,15 +86,21 @@ function renderGames() {
 
   grid.innerHTML = visible.map(game => {
     const [bg, shape, icon] = CATEGORY_STYLE[game.category] || ["#e4e6df", "#758276", "🎮"];
+    const thumbnailUrl = safeThumbnailUrl(game);
+    const artwork = thumbnailUrl
+      ? `<img class="game-thumbnail" src="${escapeHTML(thumbnailUrl)}" alt="" loading="lazy">`
+      : `<span class="shape-main" aria-hidden="true">${icon || "🎈"}</span>`;
     return `
       <button class="game-card" type="button" data-slug="${escapeHTML(game.slug)}" aria-label="Play ${escapeHTML(game.name)}">
         <div class="game-art" style="--card-bg:${bg};--shape:${shape};--tilt:0deg">
-          <span class="shape-main" aria-hidden="true">${icon || "🎈"}</span>
+          ${artwork}
           <span class="game-art-label">Play now ↗</span>
         </div>
         <div class="game-info"><h2>${escapeHTML(game.name)}</h2><span>${escapeHTML(game.category)}</span></div>
         <p class="game-description">${escapeHTML(game.description || "Play this browser game.")}</p>
-        <span class="license-tag">MIT collection · ${escapeHTML(game.tech || "HTML5")}</span>
+        <span class="license-tag">${game.creatorName
+          ? `By ${escapeHTML(game.creatorName)}`
+          : `MIT collection · ${escapeHTML(game.tech || "HTML5")}`}</span>
       </button>
     `;
   }).join("") || `<p class="empty-state">No games found. Try another search or category.</p>`;
@@ -90,10 +116,15 @@ function openPlayer(game) {
   if (!gameUrl) return;
   selectedGame = game;
   document.querySelector("#playerTitle").textContent = game.name;
-  document.querySelector("#playerCategory").textContent = `${game.category} · Open-source collection`;
+  document.querySelector("#playerCategory").textContent = game.creatorName
+    ? `${game.category} · by ${game.creatorName}`
+    : `${game.category} · Open-source collection`;
   document.querySelector("#stageTitle").textContent = "Ready to play";
   document.querySelector("#stageDescription").textContent = `${game.description || "Play this browser game."} If embedding is blocked, open the game directly in a new tab.`;
-  sourceLink.href = `${SOURCE_REPO}/tree/main/${game.path.split("/").slice(0, -1).join("/")}`;
+  sourceLink.href = game.creatorName
+    ? `https://github.com/friday147here/PencilGrade/tree/main/${game.repositoryPath}`
+    : `${SOURCE_REPO}/tree/main/${game.path.split("/").slice(0, -1).join("/")}`;
+  licenseLink.hidden = Boolean(game.creatorName);
   playableLink.href = gameUrl;
   frame.src = "about:blank";
   frame.hidden = true;
@@ -110,7 +141,20 @@ async function loadCatalog() {
     if (!response.ok) throw new Error(`Catalog request failed (${response.status})`);
     const catalog = await response.json();
     if (!Array.isArray(catalog.games) || catalog.games.length < 100) throw new Error("The catalog did not contain at least 100 games.");
-    games = catalog.games.filter(game => game && game.slug && game.name && safeGameUrl(game));
+    let publishedGames = [];
+    try {
+      const publishedResponse = await fetch(PUBLISHED_CATALOG_URL, { cache: "no-cache" });
+      if (publishedResponse.ok) {
+        const publishedCatalog = await publishedResponse.json();
+        if (!Array.isArray(publishedCatalog.games)) throw new Error("The published-games catalog is invalid.");
+        publishedGames = publishedCatalog.games;
+      } else if (publishedResponse.status !== 404) {
+        throw new Error(`Published-games request failed (${publishedResponse.status})`);
+      }
+    } catch (error) {
+      console.error("Could not load published games:", error);
+    }
+    games = [...catalog.games, ...publishedGames].filter(game => game && game.slug && game.name && safeGameUrl(game));
     if (games.length < 100) throw new Error("Fewer than 100 playable game entries were valid.");
     setCategories(catalog.categories || []);
     renderGames();
@@ -146,6 +190,9 @@ dialog.addEventListener("close", () => {
 });
 stagePlay.addEventListener("click", () => {
   if (!selectedGame) return;
+  frame.setAttribute("sandbox", selectedGame.creatorName
+    ? "allow-scripts allow-forms allow-pointer-lock allow-popups allow-popups-to-escape-sandbox"
+    : "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-popups-to-escape-sandbox");
   frame.src = safeGameUrl(selectedGame);
   frame.hidden = false;
   stageContent.hidden = true;
