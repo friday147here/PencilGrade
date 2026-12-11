@@ -22,4 +22,11 @@ The submission page validates creator/game details, a required PNG/JPG/WebP thum
 
 Creator names are public display names. Submitters are asked not to use their real names. Submitted games run in a sandboxed iframe on a separate origin.
 
-To enable publishing, connect the PencilGrade repository to a Cloudflare Pages project for the site, and create a second Pages project for games using direct upload. Add repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Set repository variables `GAME_PAGES_PROJECT` to the game-host Pages project name and `GAME_HOST_URL` to its HTTPS `pages.dev` URL. Enable GitHub Actions and allow workflows to write repository contents and issues. Keep the games project separate from PencilGrade so submitted code has a different origin.
+To enable publishing:
+
+1. Connect the PencilGrade repository to a Cloudflare Pages project for the site. Use no framework, set the build command to `python3 scripts/build_site.py`, and set the output directory to `dist`. This deliberately leaves `game-host/` out of the PencilGrade site.
+2. Create a second Cloudflare Pages project for games using direct upload.
+3. Add repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Set repository variables `GAME_PAGES_PROJECT` to the game-host Pages project name and `GAME_HOST_URL` to its HTTPS `pages.dev` URL.
+4. Enable GitHub Actions and allow workflows to write repository contents and issues.
+
+Keep the games project separate from PencilGrade so submitted code has a different origin.

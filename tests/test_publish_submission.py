@@ -8,6 +8,7 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
+from scripts.build_site import build_site
 from scripts.publish_submission import (
     SubmissionError,
     contains_profanity,
@@ -94,6 +95,30 @@ class SubmissionFilterTests(unittest.TestCase):
                 self.assertFalse(os.path.exists("game-host"))
             finally:
                 os.chdir(previous_directory)
+
+    def test_site_build_excludes_game_host_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for filename in (
+                "favicon.svg",
+                "game-player.css",
+                "index.html",
+                "published-games.json",
+                "script.js",
+                "styles.css",
+                "submit.css",
+                "submit.html",
+                "submit.js",
+            ):
+                (root / filename).write_text("site", encoding="utf-8")
+            private_game = root / "game-host" / "sample" / "index.html"
+            private_game.parent.mkdir(parents=True)
+            private_game.write_text("game", encoding="utf-8")
+
+            build_site(root, root / "dist")
+
+            self.assertTrue((root / "dist" / "index.html").is_file())
+            self.assertFalse((root / "dist" / "game-host").exists())
 
 
 if __name__ == "__main__":
