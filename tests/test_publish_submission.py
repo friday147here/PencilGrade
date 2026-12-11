@@ -71,7 +71,7 @@ class SubmissionFilterTests(unittest.TestCase):
             previous_directory = os.getcwd()
             try:
                 os.chdir(directory)
-                with patch.dict(os.environ, {"GAME_HOST_URL": "https://games.pages.dev", "ISSUE_NUMBER": "42"}), \
+                with patch.dict(os.environ, {"GAME_HOST_URL": "https://games.workers.dev", "ISSUE_NUMBER": "42"}), \
                      patch("scripts.publish_submission.load_attachments", return_value=(submission, [])):
                     prepare_submission()
             finally:
@@ -79,7 +79,7 @@ class SubmissionFilterTests(unittest.TestCase):
 
             catalog = json.loads((Path(directory) / "published-games.json").read_text(encoding="utf-8"))
             game = catalog["games"][0]
-            self.assertEqual(game["url"], "https://games.pages.dev/clean-game-42/index.html")
+            self.assertEqual(game["url"], "https://games.workers.dev/clean-game-42/index.html")
             self.assertTrue(os.path.isfile(os.path.join(directory, "game-host", "clean-game-42", "index.html")))
 
     def test_prepare_rejects_profanity_before_writing_game(self):
@@ -88,7 +88,7 @@ class SubmissionFilterTests(unittest.TestCase):
             previous_directory = os.getcwd()
             try:
                 os.chdir(directory)
-                with patch.dict(os.environ, {"GAME_HOST_URL": "https://games.pages.dev", "ISSUE_NUMBER": "43"}), \
+                with patch.dict(os.environ, {"GAME_HOST_URL": "https://games.workers.dev", "ISSUE_NUMBER": "43"}), \
                      patch("scripts.publish_submission.load_attachments", return_value=(submission, [])), \
                      self.assertRaises(SubmissionError):
                     prepare_submission()
