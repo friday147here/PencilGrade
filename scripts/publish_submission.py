@@ -229,18 +229,18 @@ def get_host_url():
     try:
         parsed = urllib.parse.urlsplit(value)
     except ValueError as error:
-        raise SubmissionError("GAME_HOST_URL must be an HTTPS Cloudflare Pages address.") from error
+        raise SubmissionError("GAME_HOST_URL must be an HTTPS Cloudflare Workers address.") from error
     if (
         parsed.scheme != "https"
         or not parsed.hostname
-        or not parsed.hostname.endswith(".pages.dev")
+        or not parsed.hostname.endswith(".workers.dev")
         or parsed.path not in {"", "/"}
         or parsed.query
         or parsed.fragment
         or parsed.username
         or parsed.password
     ):
-        raise SubmissionError("Set GAME_HOST_URL to the separate HTTPS Cloudflare Pages address for games.")
+        raise SubmissionError("Set GAME_HOST_URL to the separate HTTPS Cloudflare Workers address for games.")
     return value
 
 

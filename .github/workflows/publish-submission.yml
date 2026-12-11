@@ -35,13 +35,13 @@ jobs:
           GAME_HOST_URL: ${{ vars.GAME_HOST_URL }}
         run: python3 scripts/publish_submission.py prepare
 
-      - name: Deploy games to isolated Cloudflare Pages project
+      - name: Deploy games to isolated Cloudflare Worker
         if: steps.prepare.outputs.outcome == 'ready'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy game-host --project-name=${{ vars.GAME_PAGES_PROJECT }}
+          command: deploy --name=${{ vars.GAME_WORKER_NAME }}
 
       - name: Add game to PencilGrade catalog
         if: steps.prepare.outputs.outcome == 'ready'
