@@ -41,7 +41,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --name=${{ vars.GAME_WORKER_NAME }}
+          command: deploy --config wrangler-games.jsonc --name=${{ vars.GAME_WORKER_NAME }}
 
       - name: Add game to PencilGrade catalog
         if: steps.prepare.outputs.outcome == 'ready'
