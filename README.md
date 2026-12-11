@@ -18,6 +18,15 @@ The game list is loaded from [`sausi-7/games`](https://github.com/sausi-7/games)
 
 ## Submitting a game
 
-The submission page validates the creator display name, game details, a required PNG/JPG/WebP thumbnail (up to 3 MB), and either pasted code or a ZIP (up to 25 MB). **It does not upload submissions automatically:** because this static site has no submission server, it downloads a JSON file (with the thumbnail and pasted code) and opens a prefilled GitHub issue. To finish, attach the downloaded JSON to the issue and submit it; for ZIP submissions, attach the original ZIP as well. Submissions must be reviewed before publication.
+The submission page validates creator/game details, a required PNG/JPG/WebP thumbnail (up to 3 MB), and either pasted HTML/embed/JavaScript or a ZIP (up to 25 MB). It downloads a JSON file and opens a prefilled GitHub issue; attach the JSON and, for ZIP submissions, the original ZIP before submitting the issue. GitHub Actions checks the metadata and UTF-8 text files for common English profanity. Passing submissions are published automatically to a separate Cloudflare Pages project and added to `published-games.json`; submissions with detected profanity are not published. This is a best-effort word-list check, not a guarantee: it cannot inspect text embedded in images/audio or reliably detect obfuscation or other languages. Python submissions are not publishable as browser games.
 
-Creator names are public display names. Submitters are asked not to use their real names.
+Creator names are public display names. Submitters are asked not to use their real names. Submitted games run in a sandboxed iframe on a separate origin.
+
+To enable publishing:
+
+1. Connect the PencilGrade repository to a Cloudflare Pages project for the site. Use no framework, set the build command to `python3 scripts/build_site.py`, and set the output directory to `dist`. This deliberately leaves `game-host/` out of the PencilGrade site.
+2. Create a second Cloudflare Pages project for games using direct upload.
+3. Add repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Set repository variables `GAME_PAGES_PROJECT` to the game-host Pages project name and `GAME_HOST_URL` to its HTTPS `pages.dev` URL.
+4. Enable GitHub Actions and allow workflows to write repository contents and issues.
+
+Keep the games project separate from PencilGrade so submitted code has a different origin.

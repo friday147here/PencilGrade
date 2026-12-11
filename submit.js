@@ -142,20 +142,20 @@ form.addEventListener("submit", async event => {
 
     const issueTitle = encodeURIComponent(`Game submission: ${submission.gameTitle}`);
     const issueBody = encodeURIComponent([
-      "I have downloaded my submission JSON and will attach it to this issue.",
+      "I have downloaded my submission JSON and will attach it before submitting this issue.",
       `Creator display name: ${submission.creatorName}`,
       `Game title: ${submission.gameTitle}`,
       sourceType === "zip" ? `I will also attach the game ZIP file: ${zipFile.name}` : "The submission JSON includes my pasted source code.",
       `The submission JSON includes the uploaded thumbnail: ${thumbnailFile.name}`,
       "",
-      "Please review the attached submission. I understand the game will be reviewed before publication."
+      "The submission will be checked for common English profanity. If it passes, it will be published automatically."
     ].join("\n"));
     const issueUrl = `https://github.com/friday147here/PencilGrade/issues/new?title=${issueTitle}&body=${issueBody}`;
 
     const message = document.createElement("p");
     message.textContent = sourceType === "zip"
-      ? "Your submission JSON (including the thumbnail) was downloaded. To finish submitting, open the GitHub issue, attach that JSON file and your original game ZIP, then submit the issue."
-      : "Your submission JSON (including the thumbnail and pasted code) was downloaded. To finish submitting, open the GitHub issue, attach the JSON file, then submit the issue.";
+      ? "Your submission JSON (including the thumbnail) was downloaded. Attach it and your original game ZIP to the GitHub issue before submitting. If the automatic language check passes, your game will be published."
+      : "Your submission JSON (including the thumbnail and pasted code) was downloaded. Attach it to the GitHub issue before submitting. If the automatic language check passes, your game will be published.";
     const issueLink = document.createElement("a");
     issueLink.href = issueUrl;
     issueLink.target = "_blank";
