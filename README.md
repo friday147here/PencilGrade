@@ -24,7 +24,7 @@ Creator names are public display names. Submitters are asked not to use their re
 
 To enable publishing:
 
-1. Connect the PencilGrade repository to a Cloudflare Pages project for the site. Use no framework, set the build command to `python3 scripts/build_site.py`, and set the output directory to `dist`. This deliberately leaves `game-host/` out of the PencilGrade site.
+1. In the existing `pencilgrade` Worker’s **Settings → Builds**, use repository `friday147here/PencilGrade`, root directory `/`, build command `python3 scripts/build_site.py`, and deploy command `npx wrangler deploy`. The root `wrangler.jsonc` publishes the generated `dist/` folder and keeps `game-host/` out of the main site.
 2. In Workers & Pages, create a separate static Worker for games. Its `workers.dev` address must be different from the PencilGrade site's address.
 3. Add repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Set repository variables `GAME_WORKER_NAME` to the game Worker name and `GAME_HOST_URL` to its HTTPS `workers.dev` URL.
 4. Enable GitHub Actions and allow workflows to write repository contents and issues.
