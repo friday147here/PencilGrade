@@ -23,6 +23,7 @@ const dialog = document.querySelector("#playerDialog");
 const frame = document.querySelector("#gameFrame");
 const gameStage = document.querySelector("#gameStage");
 const fullscreenButton = document.querySelector("#fullscreenButton");
+const exitFullscreenButton = document.querySelector("#exitFullscreenButton");
 const stageContent = document.querySelector("#stageContent");
 const stagePlay = document.querySelector("#stagePlay");
 const sourceLink = document.querySelector("#gameSource");
@@ -208,8 +209,16 @@ fullscreenButton.addEventListener("click", async () => {
     playableLink.click();
   }
 });
+exitFullscreenButton.addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+  } catch (error) {
+    console.warn("Could not exit fullscreen.", error);
+  }
+});
 document.addEventListener("fullscreenchange", () => {
   const isFullscreen = document.fullscreenElement === gameStage;
+  exitFullscreenButton.hidden = !isFullscreen;
   fullscreenButton.setAttribute("aria-label", isFullscreen ? "Exit fullscreen" : "View game fullscreen");
   fullscreenButton.title = isFullscreen ? "Exit fullscreen" : "View game fullscreen";
   fullscreenButton.querySelector("span").textContent = isFullscreen ? "Exit fullscreen" : "Fullscreen";
